@@ -1,23 +1,34 @@
-# Rishikesh Raj — Portfolio
+# Rishikesh Raj — Personal Portfolio
 
-This repository is reserved for my personal developer portfolio.
+A responsive, dark blue-tech portfolio introducing my work and learning journey as a Full Stack Developer.
 
-## Goal
+## Built with
 
-Create a professional portfolio that presents my work as a Full Stack Developer, including selected projects, technical skills, and ways to connect.
+- Semantic HTML
+- CSS (responsive layout, custom visual system, reduced-motion support)
+- Vanilla JavaScript
 
-## Planned sections
+## Portfolio sections
 
-- Introduction and developer profile
-- Featured projects with live demos and source code
-- Skills and technologies
-- Experience and learning
-- Contact and social links
+- Introduction and personal approach
+- Selected projects: CampusHub and NexaCore Technologies
+- Development, data visualization, and QA/testing toolkit
+- QA Engineer internship experience at Yuktisoft
+- GitHub contact
 
-## Status
+## Run locally
 
-Portfolio site is not yet published. This README will be updated as the project is built.
+1. Clone this repository:
+   `git clone https://github.com/Rishi85210/portfolio.git`
+2. Open the project folder.
+3. Open `index.html` in your browser.
+
+No build step or package installation is required.
+
+## Personalization notes
+
+The portfolio focuses on the technologies and experience currently represented in my projects and profile. Add verified live demo links, a professional email address, and any additional experience before using it as a formal job application portfolio.
 
 ---
 
-Built and maintained by [Rishikesh Raj](https://github.com/Rishi85210).
+Built with curiosity and care by [Rishikesh Raj](https://github.com/Rishi85210).
