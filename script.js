@@ -69,7 +69,7 @@ document.querySelector("#year").textContent = new Date().getFullYear();
   panel.setAttribute("role", "dialog");
   panel.setAttribute("aria-label", "Z-AI Work personal assistant");
   panel.innerHTML = `
-    <header class="zai-head"><div class="zai-brand"><div class="zai-avatar">Z<span>·</span></div><div><div class="zai-name">Z-AI Work</div><div class="zai-status">● PERSONAL AI ASSISTANT</div></div></div><div class="zai-head-actions"><button class="zai-icon-btn" data-action="clear" aria-label="Clear chat" title="Clear chat">↺</button><button class="zai-icon-btn" data-action="close" aria-label="Close assistant" title="Close">×</button></div></header>
+    <header class="zai-head"><div class="zai-brand"><div class="zai-avatar">Z<span>·</span></div><div><div class="zai-name">Z-AI Work</div><div class="zai-status">● PERSONAL AI ASSISTANT</div></div></div><div class="zai-head-actions"><button class="zai-icon-btn" data-action="language" aria-label="Switch voice language" title="Switch voice language">EN</button><button class="zai-icon-btn" data-action="clear" aria-label="Clear chat" title="Clear chat">↺</button><button class="zai-icon-btn" data-action="close" aria-label="Close assistant" title="Close">×</button></div></header>
     <div class="zai-welcome">Hey! I'm Z-AI, Rishikesh's portfolio assistant. Ask me about his background, skills, projects, or QA internship. You can also use your microphone.</div>
     <div class="zai-suggestions"><button class="zai-chip">Introduce Rishikesh</button><button class="zai-chip">Technical skills</button><button class="zai-chip">Projects</button><button class="zai-chip">Internship experience</button></div>
     <div class="zai-messages" aria-live="polite"></div>
@@ -86,7 +86,8 @@ document.querySelector("#year").textContent = new Date().getFullYear();
   const form = panel.querySelector("form");
   const mic = panel.querySelector(".zai-mic");
   let recognition = null;
-  let speaking = false;
+  let voiceLocale = "en-IN";
+  const conversation = [];
 
   const addMessage = (text, who = "bot") => {
     const el = document.createElement("div");
@@ -101,7 +102,7 @@ document.querySelector("#year").textContent = new Date().getFullYear();
       speakButton.addEventListener("click", () => {
         window.speechSynthesis.cancel();
         const utterance = new SpeechSynthesisUtterance(text);
-        utterance.lang = "en-IN";
+        utterance.lang = /[\\u0900-\\u097F]/.test(text) ? "hi-IN" : "en-IN";
         utterance.rate = 1;
         window.speechSynthesis.speak(utterance);
       });
@@ -131,7 +132,7 @@ document.querySelector("#year").textContent = new Date().getFullYear();
     if (!question) return;
     addMessage(question, "user");
     input.value = "";
-    const endpoint = window.ZAI_CONFIG && window.ZAI_CONFIG.endpoint;
+    const endpoint = (window.ZAI_CONFIG && window.ZAI_CONFIG.endpoint) || "/api/chat";
     if (endpoint) {
       const loading = document.createElement("div");
       loading.className = "zai-message bot";
@@ -141,12 +142,14 @@ document.querySelector("#year").textContent = new Date().getFullYear();
         const response = await fetch(endpoint, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ message: question, profile })
+          body: JSON.stringify({ message: question, history: conversation.slice(-10), profile })
         });
         if (!response.ok) throw new Error("Assistant service returned " + response.status);
         const data = await response.json();
         loading.remove();
-        addMessage(data.reply || data.message || "I couldn't find an answer just now.");
+        const reply = data.reply || data.output_text || data.message || "I couldn't find an answer just now.";
+        conversation.push({ role: "user", content: question }, { role: "assistant", content: reply });
+        addMessage(reply);
       } catch (error) {
         loading.remove();
         addMessage("The AI service is unavailable right now. Here's what I can share from the portfolio:\n\n" + answerFor(question));
@@ -162,6 +165,12 @@ document.querySelector("#year").textContent = new Date().getFullYear();
     if (open) input.focus();
   });
   panel.querySelector('[data-action="close"]').addEventListener("click", () => panel.classList.remove("zai-open"));
+  panel.querySelector('[data-action="language"]').addEventListener("click", event => {
+    voiceLocale = voiceLocale === "en-IN" ? "hi-IN" : "en-IN";
+    event.currentTarget.textContent = voiceLocale === "en-IN" ? "EN" : "HI";
+    if (recognition) recognition.lang = voiceLocale;
+    addMessage(voiceLocale === "hi-IN" ? "Voice input language Hindi पर सेट है। अब बोलकर पूछिए।" : "Voice input language is set to English. Speak your question now.");
+  });
   panel.querySelector('[data-action="clear"]').addEventListener("click", () => {
     messages.replaceChildren();
     addMessage("Chat cleared. What would you like to know about Rishikesh?");
@@ -172,7 +181,7 @@ document.querySelector("#year").textContent = new Date().getFullYear();
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (SpeechRecognition) {
     recognition = new SpeechRecognition();
-    recognition.lang = "en-IN";
+    recognition.lang = voiceLocale;
     recognition.interimResults = false;
     recognition.maxAlternatives = 1;
     recognition.onstart = () => { mic.classList.add("listening"); mic.textContent = "●"; mic.title = "Listening…"; };
