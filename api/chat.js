@@ -54,7 +54,7 @@ Never invent skill proficiency levels, years of experience, achievements, client
         "Content-Type": "application/json"
       },
       body: JSON.stringify({
-        model: process.env.OPENAI_MODEL || "gpt-6-luna",
+        model: process.env.OPENAI_MODEL || "gpt-4.1",
         instructions: knowledge,
         input: [...safeHistory, { role: "user", content: message }],
         max_output_tokens: 500
