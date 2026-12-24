@@ -102,7 +102,7 @@ document.querySelector("#year").textContent = new Date().getFullYear();
       speakButton.addEventListener("click", () => {
         window.speechSynthesis.cancel();
         const utterance = new SpeechSynthesisUtterance(text);
-        utterance.lang = /[\\u0900-\\u097F]/.test(text) ? "hi-IN" : "en-IN";
+        utterance.lang = /[\u0900-\u097F]/.test(text) ? "hi-IN" : "en-IN";
         utterance.rate = 1;
         window.speechSynthesis.speak(utterance);
       });
