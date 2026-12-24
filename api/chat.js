@@ -1,8 +1,19 @@
 // Vercel serverless function for Z-AI Work.
 // Set OPENAI_API_KEY in Vercel Project Settings -> Environment Variables.
 // Never expose this key in browser JavaScript or commit it to Git.
+const requestBuckets = new Map();
+
 module.exports = async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
+  // Lightweight per-instance guard; use Vercel Firewall/Upstash for durable limits at scale.
+  const forwarded = req.headers["x-forwarded-for"] || "";
+  const clientIp = String(forwarded).split(",")[0].trim() || "unknown";
+  const now = Date.now();
+  const bucket = requestBuckets.get(clientIp) || { start: now, count: 0 };
+  if (now - bucket.start > 60_000) { bucket.start = now; bucket.count = 0; }
+  bucket.count += 1;
+  requestBuckets.set(clientIp, bucket);
+  if (bucket.count > 20) return res.status(429).json({ error: "Too many messages. Please wait a minute and try again." });
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
     return res.status(405).json({ error: "Method not allowed" });
