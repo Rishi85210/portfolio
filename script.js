@@ -92,6 +92,21 @@ document.querySelector("#year").textContent = new Date().getFullYear();
     const el = document.createElement("div");
     el.className = "zai-message " + who;
     el.textContent = text;
+    if (who === "bot" && "speechSynthesis" in window) {
+      const speakButton = document.createElement("button");
+      speakButton.type = "button";
+      speakButton.textContent = " 🔊 Listen";
+      speakButton.setAttribute("aria-label", "Read this answer aloud");
+      speakButton.style.cssText = "display:block;margin-top:8px;border:0;background:transparent;color:#75cfff;font:10px Manrope,sans-serif;cursor:pointer;padding:2px 0";
+      speakButton.addEventListener("click", () => {
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = "en-IN";
+        utterance.rate = 1;
+        window.speechSynthesis.speak(utterance);
+      });
+      el.appendChild(speakButton);
+    }
     messages.appendChild(el);
     messages.scrollTop = messages.scrollHeight;
   };
